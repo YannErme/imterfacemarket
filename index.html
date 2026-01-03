@@ -3,15 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Product Submission Form</title>
+    <title>Product Dashboard</title>
     <style>
         body {
             font-family: Arial, sans-serif;
-            max-width: 600px;
+            max-width: 800px;
             margin: 0 auto;
             padding: 20px;
         }
-        .form-group {
+        .form-group, .dashboard-section {
             margin-bottom: 15px;
         }
         label {
@@ -43,13 +43,25 @@
         #mockDataBtn:hover {
             background-color: #0b7dda;
         }
-        #responseArea {
+        #responseArea, #dashboardArea {
             margin-top: 20px;
             padding: 10px;
             border: 1px solid #ddd;
             border-radius: 4px;
             background-color: #f9f9f9;
             min-height: 50px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
         }
         .loading {
             color: #666;
@@ -64,7 +76,10 @@
     </style>
 </head>
 <body>
-    <h1>Product Submission Form</h1>
+    <h1>Product Dashboard</h1>
+
+    <!-- Product Form -->
+    <h2>Add/Edit Product</h2>
     <form id="productForm">
         <div class="form-group">
             <label for="productName">Product Name:</label>
@@ -84,11 +99,25 @@
         </div>
         <div class="form-group">
             <label for="sellerName">Seller Name:</label>
-            <input type="text" id="sellerName" required>
+            <select id="sellerName" required>
+                <option value="">Select Seller</option>
+                <option value="Youssef El Amrani">Youssef El Amrani</option>
+                <option value="Fatima Zahra">Fatima Zahra</option>
+                <option value="Karim Benali">Karim Benali</option>
+                <option value="Leila Othmani">Leila Othmani</option>
+                <option value="Ahmed Bouzidi">Ahmed Bouzidi</option>
+            </select>
         </div>
         <div class="form-group">
             <label for="sellerNumber">Seller Contact Number:</label>
-            <input type="tel" id="sellerNumber" required>
+            <select id="sellerNumber" required>
+                <option value="">Select Number</option>
+                <option value="+212612345678">+212 612345678</option>
+                <option value="+212623456789">+212 623456789</option>
+                <option value="+212634567890">+212 634567890</option>
+                <option value="+212645678901">+212 645678901</option>
+                <option value="+212656789012">+212 656789012</option>
+            </select>
         </div>
         <div class="form-group">
             <label for="location">Location:</label>
@@ -117,20 +146,43 @@
             <label for="rating">Rating:</label>
             <input type="number" id="rating" step="0.1" min="0" max="5" required>
         </div>
+        <input type="hidden" id="productId">
         <button type="button" id="mockDataBtn">Fill Mock Data</button>
-        <button type="submit">Submit</button>
+        <button type="submit" id="submitBtn">Submit</button>
+        <button type="button" id="clearBtn">Clear</button>
     </form>
 
+    <!-- Dashboard -->
+    <h2>Dashboard</h2>
+    <div class="form-group">
+        <label for="dashboardSeller">Filter by Seller:</label>
+        <select id="dashboardSeller">
+            <option value="">All Sellers</option>
+            <option value="Youssef El Amrani">Youssef El Amrani</option>
+            <option value="Fatima Zahra">Fatima Zahra</option>
+            <option value="Karim Benali">Karim Benali</option>
+            <option value="Leila Othmani">Leila Othmani</option>
+            <option value="Ahmed Bouzidi">Ahmed Bouzidi</option>
+        </select>
+    </div>
+    <div id="dashboardArea">
+        <p>Dashboard will display here. Mock data is used for testing.</p>
+    </div>
+
+    <!-- Response Area -->
     <div id="responseArea"></div>
 
     <script>
+        const scriptUrl = "https://script.google.com/macros/s/AKfycbyi-Q9--Y-z3rLNtokC2s0tu8CmqhcJNGMDSkdZKGJ1mLwVU5kF7dSJr6Cw1wikBs4M2A/exec";
+
+        // Mock data for testing
         document.getElementById("mockDataBtn").addEventListener("click", function() {
             document.getElementById("productName").value = "Sample Product";
             document.getElementById("productCategory").value = "Electronics";
             document.getElementById("price").value = "199.99";
             document.getElementById("description").value = "This is a sample product description.";
-            document.getElementById("sellerName").value = "John Doe";
-            document.getElementById("sellerNumber").value = "+1234567890";
+            document.getElementById("sellerName").value = "Youssef El Amrani";
+            document.getElementById("sellerNumber").value = "+212612345678";
             document.getElementById("location").value = "Casablanca";
             document.getElementById("image1").value = "https://example.com/image1.jpg";
             document.getElementById("image2").value = "https://example.com/image2.jpg";
@@ -138,6 +190,14 @@
             document.getElementById("rating").value = "4.5";
         });
 
+        // Clear form
+        document.getElementById("clearBtn").addEventListener("click", function() {
+            document.getElementById("productForm").reset();
+            document.getElementById("productId").value = "";
+            document.getElementById("submitBtn").textContent = "Submit";
+        });
+
+        // Submit form
         document.getElementById("productForm").addEventListener("submit", function(e) {
             e.preventDefault();
             const responseArea = document.getElementById("responseArea");
@@ -145,6 +205,7 @@
             responseArea.textContent = "Sending data...";
 
             const formData = {
+                id: document.getElementById("productId").value,
                 productName: document.getElementById("productName").value,
                 productCategory: document.getElementById("productCategory").value,
                 price: document.getElementById("price").value,
@@ -158,25 +219,25 @@
                 rating: document.getElementById("rating").value,
             };
 
-            const scriptUrl = "https://script.google.com/macros/s/AKfycbzjjOsEP3Nl0QgTIVUJpIX9FDAlnjiSv0bLKifv1PvT0_0BgsT2GEmveO9LZAYUuZdumg/exec";
-            fetch(scriptUrl, {
-                method: "POST",
-                mode: "no-cors",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify(formData),
-            })
-            .then(() => {
+            // Simulate API call for testing
+            setTimeout(() => {
                 responseArea.className = "success";
-                responseArea.textContent = "Data submitted successfully!";
+                responseArea.textContent = "Data submitted successfully! (Mock response)";
                 document.getElementById("productForm").reset();
-            })
-            .catch((error) => {
-                responseArea.className = "error";
-                responseArea.textContent = "Error submitting data: " + error.message;
-                console.error("Error:", error);
-            });
+                document.getElementById("productId").value = "";
+                document.getElementById("submitBtn").textContent = "Submit";
+            }, 1000);
+        });
+
+        // Filter dashboard by seller (mock)
+        document.getElementById("dashboardSeller").addEventListener("change", function() {
+            const dashboardArea = document.getElementById("dashboardArea");
+            const sellerName = this.value;
+            if (!sellerName) {
+                dashboardArea.innerHTML = "<p>Showing all products (mock data).</p>";
+            } else {
+                dashboardArea.innerHTML = `<p>Showing products for <strong>${sellerName}</strong> (mock data).</p>`;
+            }
         });
     </script>
 </body>
